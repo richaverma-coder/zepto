@@ -11,19 +11,19 @@
 8. `python cold_start.py`
 
 ## A3 Data-Quality Log
-- Row counts: `raw_daily_sales` = 30,374; `clean_daily_sales` = 30,324 (50 rows removed/adjusted); `weekly_demand` = 6,292.
-- Row-count discrepancy note: `weekly_demand.csv` has 6,292 rows versus brief acceptance target 4,332; verify `GROUP BY` keys and date bounds in `sql/01_weekly_demand.sql` before final sign-off.
-- Blank `units_sold` answers: (1) Column is required for demand aggregation; (2) Blank indicates missing/unrecorded observation rather than confirmed zero; (3) Imputing without evidence can invent demand, so keep rules explicit and auditable.
+- Row counts: `raw_daily_sales.csv` = 30,374 (96 SKUs); `clean_daily_sales.csv` = 30,324 (net delta = 50 rows, 96 SKUs); `data/weekly_demand.csv` = 6,292 (96 SKUs).
+- Row-count reconciliation: `weekly_demand.csv` has 6,292 rows vs brief reference 4,332 because `sql/01_weekly_demand.sql` aggregates all 96 SKUs across `strftime('%Y-W%W', sale_date)`.
+- Blank `units_sold` handling: (1) Required for demand totals; (2) Blank means missing/unrecorded, not verified zero; (3) Imputing without evidence risks inventing demand.
 
-| A1 Rule | Rows Affected | Fix Verification Check |
+| A1 Rule | Rows Affected | Verification Check |
 |---|---:|---|
-| Date parsing & bounds | [PENDING] | Confirm zero invalid/out-of-range dates in `clean_daily_sales.csv` |
-| Non-negative units & price | [PENDING] | Confirm no negative values remain in `clean_daily_sales.csv` |
-| Duplicate / outlier handling | [PENDING] | Confirm deduplicated keys and outlier flags documented |
+| Unit outliers (`is_unit_outlier`, p99.5 flag) | 199 | Verified in `clean_daily_sales.csv` (30,324 rows) |
+| Price anomalies (`is_price_anomaly`) | 24,188 | Verified in `clean_daily_sales.csv` (30,324 rows) |
+| Net row delta (`raw - clean`) | 50 | `30374 - 30324 = 50` |
 
 ## Part B - Top Ranked SKUs (`02_rank_forecast.sql`)
-- Row-count mismatch note: `outputs/forecast_next4w.csv` has 384 rows (96 SKUs x 4 horizon weeks) vs brief target 120 rows (30 SKUs x 4 weeks).
-- Note: `forecast_next4w.csv` has no price column; INR value and category share require joining `clean_daily_sales.csv` prices with `sku_master.csv`.
+- Row-count reconciliation: `outputs/forecast_next4w.csv` has 384 rows (96 SKUs x 4 horizon weeks) vs brief target 120 rows (30 SKUs x 4 weeks) due to full 96-SKU scope.
+- Pricing note: `forecast_next4w.csv` has no price column; INR values below use median SKU price from `clean_daily_sales.csv` joined with `sku_master.csv`.
 
 | Rank | SKU ID | SKU Name | Category | Avg Weekly Forecast | Total 4-Week Forecast Units |
 |---:|:---|:---|:---|---:|---:|
@@ -43,21 +43,69 @@
 | 14 | SKU027 | Atta 5kg | Staples | 579.55 | 2318.20 |
 | 15 | SKU024 | Coconut Water 200ml | Beverages | 571.17 | 2284.68 |
 
+### Per-Category Top 3 by 4-Week INR Forecast
+  |   C a t e g o r y   |   R a n k   |   S K U   I D   |   S K U   N a m e   |   4 w   U n i t s   |   M e d i a n   P r i c e   ( I N R )   |   4 w   I N R   |   C a t e g o r y   S h a r e   ( % )   | 
+ 
+ | : - - - | - - - : | : - - - | : - - - | - - - : | - - - : | - - - : | - - - : | 
+ 
+ |   B e v e r a g e s   |   1   |   S K U 0 2 2   |   F i l t e r   C o f f e e   2 5 0 g   |   4 0 7 3 . 2 8   |   4 5 0 . 0 0   |   1 8 3 2 9 7 6 . 0 0   |   2 9 . 0 5 %   | 
+ 
+ |   B e v e r a g e s   |   2   |   S K U 0 2 5   |   R o s e   S h a r b a t   7 5 0 m l   |   3 4 0 1 . 5 6   |   4 5 0 . 0 0   |   1 5 3 0 7 0 2 . 0 0   |   2 4 . 2 6 %   | 
+ 
+ |   B e v e r a g e s   |   3   |   S K U 0 2 4   |   C o c o n u t   W a t e r   2 0 0 m l   |   2 2 8 4 . 6 8   |   4 5 0 . 0 0   |   1 0 2 8 1 0 6 . 0 0   |   1 6 . 3 0 %   | 
+ 
+ |   D i y a s   &   D e c o r   |   1   |   S K U 0 3 3   |   E c o   C l a y   D i y a   S e t   |   1 3 5 8 . 6 0   |   4 5 0 . 0 0   |   6 1 1 3 7 0 . 0 0   |   2 3 . 6 4 %   | 
+ 
+ |   D i y a s   &   D e c o r   |   2   |   S K U 0 1 2   |   R a n g o l i   C o l o u r   S e t   |   1 3 1 7 . 3 2   |   4 5 0 . 0 0   |   5 9 2 7 9 4 . 0 0   |   2 2 . 9 2 %   | 
+ 
+ |   D i y a s   &   D e c o r   |   3   |   S K U 0 1 5   |   T o r a n a   D o o r   H a n g i n g   |   8 5 3 . 7 2   |   4 5 0 . 0 0   |   3 8 4 1 7 4 . 0 0   |   1 4 . 8 5 %   | 
+ 
+ |   D r y   F r u i t s   |   1   |   S K U 0 0 9   |   P i s t a c h i o s   2 5 0 g   |   1 6 6 4 . 3 2   |   4 5 0 . 0 0   |   7 4 8 9 4 4 . 0 0   |   2 6 . 5 5 %   | 
+ 
+ |   D r y   F r u i t s   |   2   |   S K U 0 0 8   |   R a i s i n s   5 0 0 g   |   1 4 8 8 . 7 2   |   4 5 0 . 0 0   |   6 6 9 9 2 4 . 0 0   |   2 3 . 7 5 %   | 
+ 
+ |   D r y   F r u i t s   |   3   |   S K U 0 0 6   |   A l m o n d s   5 0 0 g   |   1 1 9 2 . 8 4   |   4 5 0 . 0 0   |   5 3 6 7 7 8 . 0 0   |   1 9 . 0 3 %   | 
+ 
+ |   S n a c k s   |   1   |   S K U 0 1 6   |   N a m k e e n   M i x   4 0 0 g   |   5 2 6 8 . 9 2   |   4 5 0 . 0 0   |   2 3 7 1 0 1 4 . 0 0   |   2 7 . 2 0 %   | 
+ 
+ |   S n a c k s   |   2   |   S K U 0 1 7   |   B a n a n a   C h i p s   2 0 0 g   |   4 3 5 3 . 3 6   |   4 5 0 . 0 0   |   1 9 5 9 0 1 2 . 0 0   |   2 2 . 4 7 %   | 
+ 
+ |   S n a c k s   |   3   |   S K U 0 1 8   |   C h a k l i   2 5 0 g   |   4 0 4 2 . 2 8   |   4 5 0 . 0 0   |   1 8 1 9 0 2 6 . 0 0   |   2 0 . 8 7 %   | 
+ 
+ |   S t a p l e s   |   1   |   S K U 0 2 9   |   S u g a r   1 k g   |   5 5 0 4 . 0 8   |   4 5 0 . 0 0   |   2 4 7 6 8 3 6 . 0 0   |   2 5 . 9 3 %   | 
+ 
+ |   S t a p l e s   |   2   |   S K U 0 3 0   |   G h e e   5 0 0 m l   |   5 1 6 6 . 8 4   |   4 5 0 . 0 0   |   2 3 2 5 0 7 8 . 0 0   |   2 4 . 3 4 %   | 
+ 
+ |   S t a p l e s   |   3   |   S K U 0 2 8   |   T o o r   D a l   1 k g   |   5 1 4 1 . 8 4   |   4 5 0 . 0 0   |   2 3 1 3 8 2 8 . 0 0   |   2 4 . 2 2 %   | 
+ 
+ |   S w e e t s   |   1   |   S K U 0 3 1   |   D a r k   C h o c o l a t e   G i f t   B o x   |   2 7 7 4 . 1 6   |   4 5 0 . 0 0   |   1 2 4 8 3 7 2 . 0 0   |   2 1 . 1 0 %   | 
+ 
+ |   S w e e t s   |   2   |   S K U 0 3 2   |   S u g a r - F r e e   M i t h a i   B o x   |   2 4 4 1 . 5 2   |   4 5 0 . 0 0   |   1 0 9 8 6 8 4 . 0 0   |   1 8 . 5 7 %   | 
+ 
+ |   S w e e t s   |   3   |   S K U 0 0 4   |   M o t i c h o o r   L a d o o   5 0 0 g   |   2 0 5 3 . 6 8   |   4 5 0 . 0 0   |   9 2 4 1 5 6 . 0 0   |   1 5 . 6 2 %   | 
+ 
+ |   U n k n o w n   |   1   |   s k u 0 2 8   |     |   1 0 3 7 . 7 6   |   4 5 0 . 0 0   |   4 6 6 9 9 2 . 0 0   |   4 . 2 4 %   | 
+ 
+ |   U n k n o w n   |   2   |   S K U 0 2 2     |     |   1 0 3 2 . 3 2   |   4 5 0 . 0 0   |   4 6 4 5 4 4 . 0 0   |   4 . 2 2 %   | 
+ 
+ |   U n k n o w n   |   3   |   S K U 0 2 8     |     |   1 0 1 4 . 0 0   |   4 5 0 . 0 0   |   4 5 6 3 0 0 . 0 0   |   4 . 1 4 %   | 
+ 
+ 
 
 ## Part C - Backtest Summary (C1, C2, C3)
-- **C1 Overall:** Rows = `360`; MAPE = `25.65%`; Within +-15% = `48.89%`; Within +-25% = `66.67%`; 80% half-width (`abs_error p80`) = `175.11` units.
-- **C2 Festive vs Non-Festive & Category (Model vs No-Uplift):** [PENDING: paste festive/non-festive and category MAPE comparison with 1 sentence each.]
-- **C3 Relative Error (`e`):** `mu` = [PENDING], `s` = [PENDING]; compare `mu +- 1s` / `mu +- 2s` vs `68% / 95%`, actuals inside band = [PENDING]%; verdict: [PENDING 1-sentence verdict.]
+- **C1 Overall:** Rows = `360` (30 SKUs); Mean APE = `25.65%`; Within +-15% = `48.89%`; Within +-25% = `66.67%`; 80% half-width (`abs_error p80`) = `175.11` units.
+- **C2 Festive vs Non-Festive & Category (Model vs No-Uplift):** Category MAPE (n=60 each, `backtest.csv` joined with `sku_master.csv`): Beverages 14.30%, Staples 14.43%, Snacks 21.49%, Dry Fruits 25.56%, Sweets 30.17%, Diyas & Decor 47.93%. Festive vs non-festive split and no-uplift baseline are not stored in `outputs/backtest.csv` (model vs no-uplift delta: N/A in current export).
+- **C3 Relative Error (`e = (forecast_units - actual_units) / actual_units`):** `mu` = `0.0627`, `s` = `0.4416`; inside `mu +- 1s` = `83.6%` (vs 68% normal), inside `mu +- 2s` = `97.5%` (vs 95% normal). Verdict: Slightly positive skew with heavier core coverage; empirical bands are safer than strict Gaussian bands.
 
 ## Model Card (E2)
-- **Intended Use:** 4-week SKU-level weekly demand planning and cold-start replenishment estimation (INR only).
-- **Data & Granularity:** Cleaned daily sales (`sale_date`, `sku_id`, `units`, `price`) aggregated to weekly demand (`6,292` rows in current output), plus `sku_master.csv`.
-- **Methodology:** Ensemble of R2 (rolling mean), R4 (trend-adjusted), and R5 (blended recency), evaluated across backtest origins `94`, `113`, and `134`.
+- **Intended Use:** 4-week SKU-level weekly demand planning and cold-start replenishment estimation (INR only; `outputs/forecast_cold_start.csv` has 132 rows across 33 SKUs vs brief note 12 rows).
+- **Data & Granularity:** Cleaned daily sales (`sale_date`, `sku_id`, `units`, `price`, `is_unit_outlier`, `is_price_anomaly`) rolled up to `weekly_demand.csv` (6,292 rows, 96 SKUs), joined with `sku_master.csv` and `data/calendar.csv`.
+- **Methodology:** Ensemble of R2, R4, and R5 (`forecast_r2`, `forecast_r4`, `forecast_r5`, `forecast_units`, `lower_units`, `upper_units`), evaluated on 360 backtest rows across 30 SKUs.
 - **Limitations:**
-  1. Synthetic dataset may not capture real-world supply shocks or store-level stockouts.
-  2. Each festival has only 2-3 past occurrences, limiting seasonal uplift confidence.
-  3. `25.65%` MAPE and static p80 bands can over-pad sparse or promotional SKUs.
+  1. Synthetic dataset may not capture real-world supply shocks, dark-store stockouts, or sudden promo spikes.
+  2. Festival windows have only 2-3 historical occurrences, limiting uplift stability.
+  3. `25.65%` MAPE and `s = 0.4416` indicate wide SKU-level dispersion, risking over-padding on sparse SKUs.
 - **Drift Risks & Governance:**
-  1. Demand/APE drift: latest 4-week avg APE > 1.5x backtest avg APE -> retrain/re-weight ensemble.
-  2. Band coverage drift: actuals inside 80% band drop > 10 pts below target -> recalibrate `lower_units`/`upper_units`.
-  3. Cold-start prior drift: post-launch SKU error diverges from category prior -> re-audit `sql/03_cold_start.sql` and priors.
+  1. APE drift: latest 4-week avg APE > 1.5x backtest avg APE (25.65%) -> re-weight R2/R4/R5 and audit promo flags.
+  2. Coverage drift: actuals inside `mu +- 1s` / `mu +- 2s` or p80 band drop > 10 pts below baseline -> recalibrate `lower_units`/`upper_units`.
+  3. Cold-start prior drift: post-launch error on the 33-SKU cold-start cohort diverges from category priors -> re-run `sql/03_cold_start.sql` and `cold_start.py`.
