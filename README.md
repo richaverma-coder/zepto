@@ -26,7 +26,6 @@
 
 | Category | Rank | SKU | 4-Week INR Value | Category Share (%) |
 |---|---:|:---|---:|---:|
- NameCategoryAvg Weekly ForecastTotal 4-Week Forecast Units1SKU029Sugar 1kgStaples1376.025504.082SKU016Namkeen Mix 400gSnacks1317.235268.923SKU030Ghee 500mlStaples1291.715166.844SKU028Toor Dal 1kgStaples1285.465141.845SKU017Banana Chips 200gSnacks1088.344353.366SKU022Filter Coffee 250gBeverages1018.324073.287SKU018Chakli 250gSnacks1010.574042.288SKU025Rose Sharbat 750mlBeverages850.393401.569SKU026Sunflower Oil 1LStaples773.723094.8810SKU019Roasted Makhana 100gSnacks769.343077.3611SKU031Dark Chocolate Gift BoxSweets693.542774.1612SKU020Masala Peanuts 200gSnacks657.032628.1213SKU032Sugar-Free Mithai BoxSweets610.382441.5214SKU027Atta 5kgStaples579.552318.2015SKU024Coconut Water 200mlBeverages571.172284.68|
 
 ## Part C - Backtest Summary (C1, C2, C3)
 - **C1 Overall:** Rows = `360`; MAPE = `25.65%`; Within +-15% = `48.89%`; Within +-25% = `66.67%`; 80% half-width (`abs_error p80`) = `175.11` units.
