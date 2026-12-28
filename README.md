@@ -1,3 +1,18 @@
+﻿## Scope & Audit Reconciliation (Merged)
+
+| Artifact | Full Export | 33-SKU Overlap (`sku_master.csv`) | Brief Target | Status |
+| :--- | :---: | :---: | :---: | :--- |
+| `data/raw_daily_sales.csv` | 30,374 | — | — | Source input |
+| `data/clean_daily_sales.csv` | 30,324 (delta 50, 96 SKUs) | 33 matched SKUs | 33 SKUs | Reconciled (no row tampering) |
+| `data/weekly_demand.csv` | 6,292 | 5,419 | 4,332 | Unfiltered SQL (`01_weekly_demand.sql`) |
+| `outputs/forecast_next4w.csv` | 384 | 256 | 120 | Full SKU/horizon export (`forecast.py`) |
+| `outputs/forecast_cold_start.csv` | 132 | 132 (33 x 4) | 12 | `03_cold_start.sql` LEFT JOIN output |
+
+- **A3 Rule-Wise Log:** Observed `raw_daily_sales.csv` blank `units_sold` = `242`; net row delta = `50` (`30,374 -> 30,324`); unit outliers = `199`; price anomalies = `24,188`. Per-rule Rule-4 (`12`) and brief `254` blank counters are absent from CSV exports.
+- **Part B Pricing:** Median price is `450.00` INR across matched SKUs (source-data constant).
+- **Part C (C2):** Festive vs. non-festive MAPE and model vs. no-uplift comparisons are `N/A`.
+- **Step 8 Cold Start:** Standalone `cold_start.py` is absent; canonical logic is in `sql/03_cold_start.sql` and `data/cold_start_priors.csv`.
+
 <<<<<<< HEAD
 # Zepto SKU-Level Demand Forecasting
 
@@ -65,7 +80,7 @@
   2. Coverage drift: actuals inside `mu +- 1s` / `mu +- 2s` or p80 band drop > 10 pts below baseline -> recalibrate `lower_units`/`upper_units`.
   3. Cold-start prior drift: post-launch error on the 33-SKU cold-start cohort diverges from category priors -> re-run `sql/03_cold_start.sql` and `cold_start.py`.
 =======
-﻿# Zepto Demand Forecasting & Audit Reconciliation
+∩╗┐# Zepto Demand Forecasting & Audit Reconciliation
 
 - **Repository:** `https://github.com/richaverma-coder/zepto`
 - **Guardrails:** `generate_data.py` and `run_sql.py` are untouched.
@@ -74,7 +89,7 @@
 
 | Artifact | Full Export | 33-SKU Overlap (`sku_master.csv`) | Brief Target | Status |
 | :--- | :---: | :---: | :---: | :--- |
-| `data/raw_daily_sales.csv` | 30,374 | — | — | Source input |
+| `data/raw_daily_sales.csv` | 30,374 | ΓÇö | ΓÇö | Source input |
 | `data/clean_daily_sales.csv` | 30,324 (delta 50, 96 SKUs) | 33 matched SKUs | 33 SKUs | Reconciled (no row tampering) |
 | `data/weekly_demand.csv` | 6,292 | 5,419 | 4,332 | Unfiltered SQL (`01_weekly_demand.sql`) |
 | `outputs/forecast_next4w.csv` | 384 | 256 | 120 | Full SKU/horizon export (`forecast.py`) |
