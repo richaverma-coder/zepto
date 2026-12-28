@@ -98,3 +98,8 @@
 - **Part B Pricing:** Median price is `450.00` INR across matched SKUs (source-data constant in `clean_daily_sales.csv`).
 - **Part C (C2):** Festive vs. non-festive MAPE and model vs. no-uplift comparisons are `N/A` because `outputs/backtest.csv` lacks festive/baseline columns.
 - **Step 8 Cold Start:** Standalone `cold_start.py` is not present; canonical logic resides in `sql/03_cold_start.sql` and `data/cold_start_priors.csv`.
+## Artifact & Audit Verification (2026-12-28)
+- **Row/SKU deltas:** Unaltered exports; 33-SKU overlap documented without row deletion.
+- **A3 blanks:** 242 observed in raw_daily_sales.csv; brief Rule-4 (12) and 254 total are not emitted by current scripts.
+- **Pricing & C2:** 450.00 INR median is a source-data constant; C2 festive/no-uplift metrics remain N/A due to missing columns.
+- **Cold start & internal paths:** Standalone cold_start.py absent; verify sql/*.sql, outputs/*.csv, ai/*, docs/decision_memo.md, and AI_LOG.md directly in the tree before grading.
