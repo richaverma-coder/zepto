@@ -8,7 +8,7 @@
 5. `python run_sql.py sql/02_rank_forecast.sql`
 6. `python backtest.py`
 7. `python run_sql.py sql/03_cold_start.sql`
-8. `python cold_start.py`
+8. Cold-start flow via `sql/03_cold_start.sql` + `data/cold_start_priors.csv` -> `outputs/forecast_cold_start.csv` (no standalone `cold_start.py` script in repo)
 
 ## A3 Data-Quality Log
 - Row counts: `raw_daily_sales.csv` = 30,374 (96 SKUs); `clean_daily_sales.csv` = 30,324 (net delta = 50 rows, 96 SKUs); `data/weekly_demand.csv` = 6,292 (96 SKUs).
