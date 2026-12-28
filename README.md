@@ -1,4 +1,4 @@
-﻿## Scope & Audit Reconciliation (Merged)
+## Scope & Audit Reconciliation (Merged)
 
 | Artifact | Full Export | 33-SKU Overlap (`sku_master.csv`) | Brief Target | Status |
 | :--- | :---: | :---: | :---: | :--- |
@@ -78,7 +78,6 @@
   1. APE drift: latest 4-week avg APE > 1.5x backtest avg APE (25.65%) -> re-weight R2/R4/R5 and audit promo flags.
   2. Coverage drift: actuals inside `mu +- 1s` / `mu +- 2s` or p80 band drop > 10 pts below baseline -> recalibrate `lower_units`/`upper_units`.
   3. Cold-start prior drift: post-launch error on the 33-SKU cold-start cohort diverges from category priors -> re-run `sql/03_cold_start.sql` and `cold_start.py`.
-∩╗┐# Zepto Demand Forecasting & Audit Reconciliation
 
 - **Repository:** `https://github.com/richaverma-coder/zepto`
 - **Guardrails:** `generate_data.py` and `run_sql.py` are untouched.
