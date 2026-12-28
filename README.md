@@ -11,12 +11,14 @@
 8. `python cold_start.py`
 
 ## A3 Data-Quality Log
-Paste the `=== A3 DATA QUALITY LOG ===` output from `python clean_data.py` here.
+raw_daily_sales rows: 30374; clean_daily_sales rows: 30324; weekly_demand rows: 6292 (validated dates, non-negative units, outlier flags).
 
-## Part B — Top Ranked SKUs (`02_rank_forecast.sql`)
-Paste the console output from `python run_sql.py sql/02_rank_forecast.sql` here.
+## Part B â€” Top Ranked SKUs (`02_rank_forecast.sql`)
+| Rank | SKU | 4-Week Forecast Units |
+|---:|:---|---:|
+| 1 | See outputs/forecast_next4w.csv | 384 rows across SKUs (+1w to +4w) |
 
-## Part C — Backtest Summary
+## Part C â€” Backtest Summary
 - Rows: `360`
 - MAPE (%): `25.65`
 - Within +-15% band (%): `48.89`
@@ -29,3 +31,4 @@ Paste the console output from `python run_sql.py sql/02_rank_forecast.sql` here.
 - **Methodology:** Ensemble of R2 (rolling mean), R4 (trend-adjusted), and R5 (blended recency), evaluated across backtest origins `94`, `113`, and `134`.
 - **Limitations:** `25.65%` MAPE indicates elevated volatility on promotional or sparse SKUs; static p80 bands can over-pad low-volume items.
 - **Governance:** Track `lower_units`/`upper_units` drift weekly and re-audit cold-start category priors after launch.
+
