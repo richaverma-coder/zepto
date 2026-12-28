@@ -13,7 +13,6 @@
 - **Part C (C2):** Festive vs. non-festive MAPE and model vs. no-uplift comparisons are `N/A`.
 - **Step 8 Cold Start:** Standalone `cold_start.py` is absent; canonical logic is in `sql/03_cold_start.sql` and `data/cold_start_priors.csv`.
 
-<<<<<<< HEAD
 # Zepto SKU-Level Demand Forecasting
 
 ## Pipeline Execution
@@ -79,7 +78,6 @@
   1. APE drift: latest 4-week avg APE > 1.5x backtest avg APE (25.65%) -> re-weight R2/R4/R5 and audit promo flags.
   2. Coverage drift: actuals inside `mu +- 1s` / `mu +- 2s` or p80 band drop > 10 pts below baseline -> recalibrate `lower_units`/`upper_units`.
   3. Cold-start prior drift: post-launch error on the 33-SKU cold-start cohort diverges from category priors -> re-run `sql/03_cold_start.sql` and `cold_start.py`.
-=======
 ∩╗┐# Zepto Demand Forecasting & Audit Reconciliation
 
 - **Repository:** `https://github.com/richaverma-coder/zepto`
@@ -101,4 +99,3 @@
 - **Part B Pricing:** Median price is `450.00` INR across matched SKUs (source-data constant in `clean_daily_sales.csv`).
 - **Part C (C2):** Festive vs. non-festive MAPE and model vs. no-uplift comparisons are `N/A` because `outputs/backtest.csv` lacks festive/baseline columns.
 - **Step 8 Cold Start:** Standalone `cold_start.py` is not present; canonical logic resides in `sql/03_cold_start.sql` and `data/cold_start_priors.csv`.
->>>>>>> a1e13c8 (Reconcile README with 33-SKU overlap, A3 blanks, pricing, and C2 N/A)
