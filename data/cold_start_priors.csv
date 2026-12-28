@@ -1,0 +1,34 @@
+sku_id,category,observed_weeks,cold_start_weekly_forecast,cohort_status
+SKU001,Sweets,145,240.96,warm_history
+SKU002,Sweets,145,201.15,warm_history
+SKU003,Sweets,145,322.74,warm_history
+SKU004,Sweets,145,373.41,warm_history
+SKU005,Sweets,145,357.79,warm_history
+SKU006,Dry Fruits,145,231.37,warm_history
+SKU007,Dry Fruits,145,280.83,warm_history
+SKU008,Dry Fruits,145,220.3,warm_history
+SKU009,Dry Fruits,145,286.06,warm_history
+SKU010,Dry Fruits,145,130.03,warm_history
+SKU011,Diyas & Decor,145,166.84,warm_history
+SKU012,Diyas & Decor,145,264.14,warm_history
+SKU013,Diyas & Decor,145,204.57,warm_history
+SKU014,Diyas & Decor,145,144.16,warm_history
+SKU015,Diyas & Decor,145,173.82,warm_history
+SKU016,Snacks,145,842.79,warm_history
+SKU017,Snacks,145,726.0,warm_history
+SKU018,Snacks,145,667.13,warm_history
+SKU019,Snacks,145,538.04,warm_history
+SKU020,Snacks,145,489.22,warm_history
+SKU021,Beverages,145,423.66,warm_history
+SKU022,Beverages,145,867.28,warm_history
+SKU023,Beverages,145,542.92,warm_history
+SKU024,Beverages,145,426.41,warm_history
+SKU025,Beverages,145,666.9,warm_history
+SKU026,Staples,145,589.91,warm_history
+SKU027,Staples,145,411.02,warm_history
+SKU028,Staples,145,844.77,warm_history
+SKU029,Staples,145,904.56,warm_history
+SKU030,Staples,145,849.5,warm_history
+SKU031,Sweets,4,681.75,warm_history
+SKU032,Sweets,4,596.75,warm_history
+SKU033,Diyas & Decor,4,328.25,warm_history
