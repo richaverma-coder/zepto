@@ -22,10 +22,27 @@
 | Duplicate / outlier handling | [PENDING] | Confirm deduplicated keys and outlier flags documented |
 
 ## Part B - Top Ranked SKUs (`02_rank_forecast.sql`)
-- Row-count discrepancy note: `outputs/forecast_next4w.csv` has 384 rows versus brief target 120 (30 SKUs x 4 weeks); verify SKU/horizon filters in `forecast.py` and `sql/02_rank_forecast.sql`.
+- Row-count mismatch note: `outputs/forecast_next4w.csv` has 384 rows (96 SKUs x 4 horizon weeks) vs brief target 120 rows (30 SKUs x 4 weeks).
+- Note: `forecast_next4w.csv` has no price column; INR value and category share require joining `clean_daily_sales.csv` prices with `sku_master.csv`.
 
-| Category | Rank | SKU | 4-Week INR Value | Category Share (%) |
-|---|---:|:---|---:|---:|
+| Rank | SKU ID | SKU Name | Category | Avg Weekly Forecast | Total 4-Week Forecast Units |
+|---:|:---|:---|:---|---:|---:|
+| 1 | SKU029 | Sugar 1kg | Staples | 1376.02 | 5504.08 |
+| 2 | SKU016 | Namkeen Mix 400g | Snacks | 1317.23 | 5268.92 |
+| 3 | SKU030 | Ghee 500ml | Staples | 1291.71 | 5166.84 |
+| 4 | SKU028 | Toor Dal 1kg | Staples | 1285.46 | 5141.84 |
+| 5 | SKU017 | Banana Chips 200g | Snacks | 1088.34 | 4353.36 |
+| 6 | SKU022 | Filter Coffee 250g | Beverages | 1018.32 | 4073.28 |
+| 7 | SKU018 | Chakli 250g | Snacks | 1010.57 | 4042.28 |
+| 8 | SKU025 | Rose Sharbat 750ml | Beverages | 850.39 | 3401.56 |
+| 9 | SKU026 | Sunflower Oil 1L | Staples | 773.72 | 3094.88 |
+| 10 | SKU019 | Roasted Makhana 100g | Snacks | 769.34 | 3077.36 |
+| 11 | SKU031 | Dark Chocolate Gift Box | Sweets | 693.54 | 2774.16 |
+| 12 | SKU020 | Masala Peanuts 200g | Snacks | 657.03 | 2628.12 |
+| 13 | SKU032 | Sugar-Free Mithai Box | Sweets | 610.38 | 2441.52 |
+| 14 | SKU027 | Atta 5kg | Staples | 579.55 | 2318.20 |
+| 15 | SKU024 | Coconut Water 200ml | Beverages | 571.17 | 2284.68 |
+
 
 ## Part C - Backtest Summary (C1, C2, C3)
 - **C1 Overall:** Rows = `360`; MAPE = `25.65%`; Within +-15% = `48.89%`; Within +-25% = `66.67%`; 80% half-width (`abs_error p80`) = `175.11` units.
